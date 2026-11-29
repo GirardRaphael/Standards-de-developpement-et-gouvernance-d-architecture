@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Case Files - Training Archive</title>
+  <link rel="stylesheet" href="/folder.css">
+  <script src="/terminal.js" defer></script>
+</head>
+<body>
+  <div class="gradient-bars" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <main>
+    <section id="folder-stage" aria-label="Case file folder">
+      <button id="folder" type="button" aria-expanded="false" aria-controls="case-index">
+        <span class="sheets" aria-hidden="true"></span>
+        <span class="cover">
+          <span class="spine" aria-hidden="true"></span>
+          <span class="cover-copy"><small>Training archive</small><strong>Case files</strong><small>Open folder</small></span>
+        </span>
+        <span class="clip" aria-hidden="true"></span>
+      </button>
+      <section id="case-index" hidden>
+        <div class="section-head"><h1 tabindex="-1">Case files</h1><button id="close-folder" type="button">Close folder</button></div>
+        <ul id="record-index"></ul>
+      </section>
+    </section>
+  </main>
+  <dialog id="decoder" aria-labelledby="decoder-title">
+    <div class="section-head"><h2 id="decoder-title"></h2><form method="dialog"><button>Close</button></form></div>
+    <form id="key-form">
+      <label for="training-key">Role key</label>
+      <div class="input-row"><input id="training-key" required type="password" autocomplete="off" maxlength="40"><button>Apply key</button></div>
+      <details><summary>Training keys</summary><p>Viewer <code>press-pass</code><br>Reviewer <code>studio-pass</code><br>Host admin <code>vault-pass</code></p></details>
+    </form>
+    <form id="riddle-form" hidden>
+      <p id="riddle"></p>
+      <label for="combination">Safe combination</label>
+      <div class="input-row"><input id="combination" required maxlength="8" placeholder="00-00-00" autocomplete="off"><button>Open case</button></div>
+    </form>
+    <p id="feedback" role="status"></p>
+    <article id="dossier-paper" hidden aria-labelledby="paper-title">
+      <header><span>TRAINING MATERIAL</span><span id="paper-id"></span></header>
+      <h3 id="paper-title"></h3><p id="paper-summary"></p>
+      <dl><dt>Archive location</dt><dd id="paper-location"></dd><dt>Internal reference</dt><dd id="paper-reference"></dd></dl>
+      <footer id="paper-clearance"></footer>
+    </article>
+    <details id="request-tools" hidden>
+      <summary>Demandes de service</summary>
+      <form id="request-form">
+        <label for="request-token">Jeton du portail</label>
+        <input id="request-token" type="password" required autocomplete="off">
+        <label for="request-action">Action</label>
+        <select id="request-action">
+          <option value="create">Cr�er une demande pour ce dossier</option>
+          <option value="list">Lister les demandes</option>
+          <option value="get">Consulter une demande</option>
+          <option value="assign">Affecter � Reviewer</option>
+          <option value="status">Changer l'�tat</option>
+          <option value="note">Ajouter une note interne</option>
+        </select>
+        <label for="request-id">Identifiant de la demande</label>
+        <input id="request-id" maxlength="64">
+        <label for="request-status">�tat cible ou filtre</label>
+        <select id="request-status">
+          <option value="">Choisir un �tat</option>
+          <option>NEW</option><option>ASSIGNED</option><option>IN_PROGRESS</option>
+          <option>RESOLVED</option><option>CLOSED</option>
+        </select>
+        <label for="request-text">Motif ou note interne</label>
+        <textarea id="request-text" maxlength="4000"></textarea>
+        <div class="input-row"><button id="request-submit">Envoyer</button></div>
+      </form>
+      <pre id="request-result" role="status"></pre>
+    </details>
+  </dialog>
+</body>
+</html>

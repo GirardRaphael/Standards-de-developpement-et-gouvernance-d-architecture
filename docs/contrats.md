@@ -1,50 +1,88 @@
-# Contrats du portail
+# Contrats d’intégration
 
-Le transport public est la CLI `python -m portal --user <compte> …`. Les exemples JSON décrivent les commandes après authentification. Le transport obtient le rôle du registre de l’instance après vérification du jeton. L’identité et le rôle ne sont jamais fournis dans la charge utile. Les arguments manquants de la CLI donnent le code de sortie 2. Les invites et les erreurs sont écrites sur stderr. La sortie standard contient le JSON des commandes réussies.
+[Parcours de correction](../README.md) · [Version PDF](../Remise-Secrets-Fictifs/02-Contrats.pdf)
 
-## Créer une demande
+## Créer une demande de révision
 
-```sh
-python -m portal --user employe create --key creation-001
+### Transport et identification
+
+POST /api/requests attend un objet JSON. Utiliser Content-Type: application/json et Authorization: Bearer <jeton privé>. Flask déduit le compte et son rôle. Les réponses de cette route portent Cache-Control: no-store.
+
+### Champs et validation
+
+operation vaut create. record est l’un des identifiants demo-001 à demo-006, en minuscules. text contient le motif (1 à 4 000 caractères après nettoyage). key est une chaîne de 1 à 128 caractères, dans l’espace du compte. Le serveur dérive le titre du dossier et fixe owner à l’identité authentifiée.
+
+### Exemple de requête
+
+```
+{"operation":"create","record":"demo-002",
+ "text":"Vérifier la version du scénario.","key":"rev-002-01"}
 ```
 
-```json
-{"operation":"create","key":"creation-001","title":"Accès VPN","description":"Connexion refusée"}
+### Réponse HTTP 200 (identifiant illustratif)
+
+```
+{"request_id":"af181c5d76224b0caed640f59e21a773",
+ "status":"NEW","replayed":false}
 ```
 
-Le titre et la description sont saisis au clavier. Après retrait des espaces aux extrémités, les champs sont obligatoires et limités à 120 et 4 000 caractères. Tout compte authentifié peut créer. La demande hérite du propriétaire authentifié et reçoit l’état `NEW`. L’opération ne référence aucune ressource préexistante.
+### Refus, absence et répétition
 
-```json
-{"request_id":"362af926fbab4d92babefe016af22fe6","status":"NEW","replayed":false}
+Un JSON invalide, une clé vide ou un motif trop long donne 400 VALIDATION. Un jeton invalide donne 403 ACCES_REFUSE. Un dossier renseigné mais inconnu donne 404 INTROUVABLE. Le rejeu identique retourne HTTP 200, le même identifiant et replayed=true. Une autre création valide sous la même clé donne 409 CONFLIT.
+
+## Changer l’état d’une demande
+
+### Conditions et champs obligatoires
+
+operation vaut status. Fournir request_id (1 à 64 caractères), status (valeur exacte de l’énumération) et key. L’agent affecté ou le superviseur démarre ou résout une demande selon son état actuel. La fermeture est réservée au superviseur.
+
+### Exemple après l’affectation
+
+```
+{"operation":"status","request_id":"af181c5d76224b0caed640f59e21a773",
+ "status":"IN_PROGRESS","key":"demarrer-002-01"}
+{"request_id":"af181c5d76224b0caed640f59e21a773",
+ "status":"IN_PROGRESS","replayed":false}
 ```
 
-## Changer d’état
+### Réponses possibles
 
-```sh
-python -m portal --user agent status 362af926fbab4d92babefe016af22fe6 IN_PROGRESS --key demarrer-001
+200 : changement accepté ou résultat originel rejoué. 400 VALIDATION : identifiant vide ou état inconnu. 403 ACCES_REFUSE : jeton invalide, employé, agent non affecté ou fermeture par un agent. 404 INTROUVABLE : identifiant absent de la base pour le personnel de traitement. 409 CONFLIT : transition interdite ou clé réutilisée avec d’autres données valides.
+
+### Panne et reprise communes aux écritures
+
+503 INDISPONIBLE indique un problème de configuration ou de stockage. Corriger la dépendance, puis reprendre la même commande avec la même clé. La demande et son reçu partagent une transaction. Un rejet ne consomme pas une nouvelle clé. Les erreurs métier exposent deux champs.
+
+```
+{"code":"ACCES_REFUSE","message":"Fermeture réservée au superviseur."}
 ```
 
-```json
-{"operation":"status","key":"demarrer-001","request_id":"362af926fbab4d92babefe016af22fe6","status":"IN_PROGRESS"}
+## Lectures, affectation et notes
+
+### Autres opérations sur POST /api/requests
+
+get exige request_id et renvoie le détail. Pour un employé, une demande appartenant à autrui produit la même réponse 404 qu’une demande absente. Seuls l’agent affecté et les superviseurs reçoivent le champ notes.
+
+list accepte un filtre status facultatif. Le résultat est un tableau de résumés avec id, title et status. Un employé voit ses propres demandes. Le personnel de traitement voit toutes celles qui correspondent au filtre.
+
+assign exige request_id et key. L’adaptateur Web cible reviewer. Une affectation valide fait passer NEW à ASSIGNED. L’agent peut s’affecter une demande libre. Un superviseur peut intervenir sur une affectation dans les états permis.
+
+note exige request_id, key et text (1 à 2 000 caractères). L’agent affecté ou le superviseur ajoute une note avant la fermeture. Un rejeu identique autorisé retourne le reçu initial sans ajouter une deuxième note.
+
+### Exemples de lecture
+
+```
+{"operation":"get","request_id":"af181c5d76224b0caed640f59e21a773"}
+{"operation":"list","status":"CLOSED"}
 ```
 
-L’identifiant (1 à 64 caractères) et l’état cible (valeur exacte de l’énumération) sont obligatoires. L’agent doit être affecté à la demande. Le superviseur peut faire progresser toute demande et lui seul peut la fermer. Un employé reçoit `ACCES_REFUSE`. Pour le personnel de traitement, une demande absente donne `INTROUVABLE`. Une transition interdite donne `CONFLIT`. Réponse ci-dessous pour une demande préalablement affectée.
+### Équivalent local en ligne de commande
 
-```json
-{"request_id":"362af926fbab4d92babefe016af22fe6","status":"IN_PROGRESS","replayed":false}
+Après python -m portal init, utiliser un compte local. Le titre et la description sont saisis au clavier pour create. Le jeton est demandé en saisie masquée. Une commande réussie écrit son JSON sur la sortie standard.
+
+```
+python -m portal --user employe create --key revision-1
+python -m portal --user employe list --status CLOSED
 ```
 
-## Répétition et erreurs
-
-La clé est obligatoire pour chaque écriture et contient de 1 à 128 caractères après normalisation. Elle est unique dans l’espace du compte. Si l’accès est toujours autorisé, renvoyer la même commande canonique avec la même clé retourne l’identifiant et l’état originaux avec `replayed: true`. Une autre commande avec la même clé donne `CONFLIT` si ses champs, son accès et la ressource sont valides. Les rejets ne consomment pas la clé. Une affectation modifiée peut révoquer l’accès à un rejeu.
-
-| Code | Condition | Sortie |
-|---|---|---|
-| Succès | Commande appliquée ou déjà appliquée | JSON, code 0 |
-| VALIDATION | Valeur manquante, invalide ou trop longue | Message, code 1 |
-| ACCES_REFUSE | Identification, rôle ou accès à l’action insuffisant | Message, code 1 |
-| INTROUVABLE | Identifiant absent ou demande d’autrui consultée par un employé | Message, code 1 |
-| CONFLIT | Transition, affectation ou réutilisation de clé incompatible | Message, code 1 |
-| INDISPONIBLE | Échec de persistance | Message, code 1. Reprendre avec la même clé. |
-
-Les autres commandes sont `get ID`, `list [--status ÉTAT]`, `assign ID AGENT --key CLÉ` et `note ID --key CLÉ`. La liste renvoie les identifiants, titres et états. La consultation omet les notes pour les comptes sans accès. La note est saisie au clavier et limitée à 2 000 caractères.
+[Adaptateur Flask](../app.py) · [Contrôles métier](../portal/service.py) · [CLI](../portal/__main__.py)

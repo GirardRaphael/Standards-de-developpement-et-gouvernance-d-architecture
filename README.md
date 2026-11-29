@@ -1,37 +1,32 @@
-# Portail de demandes de service
+# Portail de demandes de service · Archives fictives
 
-Projet de TP en Python 3.12 et SQLite, sans dépendance applicative externe. La CLI sert de transport pour démontrer les mêmes contrôles côté application qu’une interface Web appellerait.
+**Raphaël Girard — TP de standards de développement et de gouvernance d’architecture**
 
-## Démarrage
+Un employé ouvre un dossier fictif et demande sa révision. Un agent s’affecte la demande, ajoute ses observations et la résout. Un superviseur autorise ensuite sa fermeture. Ce parcours illustre les frontières du domaine, le contrôle des droits et la reprise d’une commande sans doublon.
 
-Depuis la racine du projet, dans un terminal interactif avec Python 3.12.
+[Ouvrir le site de démonstration](https://fictional-records-archive.vercel.app/) · [Consulter les exécutions du pipeline](https://github.com/GirardRaphael/Standards-de-developpement-et-gouvernance-d-architecture/actions/workflows/ci.yml)
 
-```sh
-python -m portal init
-python -m portal --user employe create --key demande-001
-python -m portal --user employe list --status NEW
-```
+## Parcours de correction
 
-Copier les jetons générés à l’initialisation dans un emplacement privé. La CLI demande le jeton du compte à chaque commande. Utiliser des données fictives pour la démonstration. Les fichiers locaux résident dans `instance/`. Pour un second essai, placer `--instance autre-instance` avant la sous-commande et utiliser un nouveau répertoire privé.
+| Ordre de lecture | Document ou code | Version imprimable |
+|---|---|---|
+| 1 · Conception | [Contexte, acteurs, règles, risques et diagramme](docs/conception.md) | [Fiche de conception, 3 pages](Remise-Secrets-Fictifs/01-Conception.pdf) |
+| 1 · Diagramme | [Frontières, transaction et modèle de données](docs/architecture.md) | [Diagramme et données](Remise-Secrets-Fictifs/06-Diagramme-frontieres.pdf) |
+| 2 · Contrats | [Opérations HTTP, réponses JSON, erreurs et rejeu](docs/contrats.md) | [Contrats](Remise-Secrets-Fictifs/02-Contrats.pdf) |
+| 3 · Implémentation | [Domaine](portal/domain.py) · [Service](portal/service.py) · [Ports](portal/ports.py) · [Flask](app.py) · [PostgreSQL](portal/postgres.py) · [SQLite](portal/sqlite.py) | Voir le diagramme du livrable 1 |
+| 4 · Vérification | [Cas de test et portée des résultats](docs/verification.md) · [Sources des tests](tests/) · [Résultats enregistrés](docs/verification-ci.txt) | [Vérification](Remise-Secrets-Fictifs/05-Verification.pdf) |
+| 5 · Décision d’architecture | [ADR 001 · Stockage et idempotence](docs/adr-001.md) | [ADR](Remise-Secrets-Fictifs/03-ADR.pdf) |
+| 6 · Démonstration | [Scénario de sept minutes et changement en direct](docs/demonstration.md) | [Guide de manipulation](Remise-Secrets-Fictifs/04-Demonstration.pdf) |
+| 7 · Versionnement et CI | [Déclencheurs, étapes et reproduction](docs/ci.md) · [Workflow](.github/workflows/ci.yml) · [Preuve d’exécution](https://github.com/GirardRaphael/Standards-de-developpement-et-gouvernance-d-architecture/actions/runs/46294228117/job/141444432524) | [Pipeline CI](Remise-Secrets-Fictifs/08-Pipeline-CI.pdf) |
 
-| Élément | Fichier |
-|---|---|
-| Fiche de conception et diagramme | [docs/Conception.pdf](docs/Conception.pdf) |
-| Contrats | [docs/contrats.md](docs/contrats.md) |
-| Décision d’architecture | [docs/adr-001.md](docs/adr-001.md) |
-| Démonstration et modification en direct | [docs/demonstration.md](docs/demonstration.md) |
-| Pipeline et preuve locale | [docs/ci.md](docs/ci.md), [docs/verification-ci.txt](docs/verification-ci.txt) |
-| Invariants et accès | `portal/domain.py`, `portal/service.py` |
-| Ports et adaptateurs | `portal/ports.py`, `portal/sqlite.py`, `portal/__main__.py` |
+## Essayer le projet
 
-## Vérifications
+**Sur Vercel.** Ouvrir **Case files**, choisir une fiche et déplier **Training keys**. Saisir une clé d’exercice, résoudre l’énigme et ouvrir **Demandes de service**. Le formulaire demande alors un jeton privé pour les opérations sur la base PostgreSQL. Les six fiches publiques et leurs clés d’exercice illustrent le caviardage. Le contrôle des demandes et des notes s’effectue côté serveur. [Guide pas à pas](docs/demonstration.md)
 
-Dans Bash, avec Python 3.12. Sous Windows, exécuter les commandes dans WSL ou Git Bash avec un interpréteur Python 3.12 disponible.
+**Sur un ordinateur en classe.** Depuis la racine du projet, avec Python 3.12, lancer le serveur de démonstration local. Il affiche une adresse et quatre jetons temporaires dans le terminal. Ouvrir cette adresse et garder le terminal actif. Les demandes persistent dans `instance/archive-requests.sqlite3`. Ce mode permet d’essayer chaque rôle dans sa propre instance. [Guide local](ARCHIVE-DEMO.md)
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
-bash checks.sh
+python -m portal.archive --port 18765
 ```
 
-L’archive contient un bundle Git. Pour obtenir le dépôt avec son historique, depuis le dossier décompressé, exécuter `git clone portail-historique.bundle portail-git`.
+**Pour reproduire le pipeline.** Dans un environnement Python 3.12 activé, exécuter `bash checks.sh` depuis la racine. Sous Windows, utiliser Git Bash. [Procédure d’installation](docs/ci.md) · [Configuration de Vercel et de Neon](DEPLOIEMENT-TP.md)

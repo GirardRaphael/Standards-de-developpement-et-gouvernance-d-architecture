@@ -1,7 +1,21 @@
 from contextlib import contextmanager
+from functools import cache
+from pathlib import Path
 
 from .domain import Unavailable
 from .sqlite import SQLiteRepository
+
+
+@cache
+def initialize_postgres(database_url):
+    import psycopg
+
+    schema = (Path(__file__).resolve().parent.parent / "sql" / "archive.sql").read_text(
+        encoding="utf-8"
+    )
+    with psycopg.connect(database_url, connect_timeout=5) as connection:
+        connection.execute("SELECT pg_advisory_xact_lock(174092605)")
+        connection.execute(schema)
 
 
 class PostgresQueries:
@@ -33,6 +47,7 @@ class PostgresStorage:
         import psycopg
 
         try:
+            initialize_postgres(self.database_url)
             with psycopg.connect(self.database_url, connect_timeout=5) as connection:
                 if write:
                     # Serialize the same check-and-write sequence as SQLite BEGIN IMMEDIATE.

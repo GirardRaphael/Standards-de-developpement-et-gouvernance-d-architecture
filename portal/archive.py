@@ -91,6 +91,10 @@ def generate_records() -> dict[str, Record]:
 def create_server(
     port: int, records: dict[str, Record], tokens: dict[str, str], service: Service
 ) -> ThreadingHTTPServer:
+    stylesheet = (
+        Path(__file__).resolve().parent.parent / "public" / "dossier.css"
+    ).read_text(encoding="utf-8")
+
     class ArchiveHandler(BaseHTTPRequestHandler):
         def log_message(self, _format, *_args):
             # Keep credentials and record contents out of request logs.
@@ -112,20 +116,26 @@ def create_server(
             self.wfile.write(body)
 
         def page(self, status, content):
+            hero = ""
+            if self.path == "/" and status == HTTPStatus.OK:
+                hero = (
+                    '<div class="tape">CLASSIFIED STYLE / FICTIONAL CLASSROOM DEMO</div>'
+                    '<section class="hero"><div><span class="eyebrow">Records and evidence</span>'
+                    f"<h1>{TITLE}</h1><p>{NOTICE}</p></div>"
+                    '<div class="evidence" aria-label="Fictional evidence display">'
+                    '<div class="beacons" aria-hidden="true"><span></span><span></span></div>'
+                    '<div class="bottles" aria-hidden="true"><div class="bottle"><b>BABY OIL</b></div>'
+                    '<div class="bottle"><b>BABY OIL</b></div></div>'
+                    '<span class="caption">PROP INVENTORY / TRAINING ONLY</span></div></section>'
+                )
             self.send_document(
                 status,
                 '<!doctype html><html lang="en"><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width,initial-scale=1">'
                 f"<title>{TITLE}</title>"
-                "<style>body{font:17px system-ui;color:#152539;background:#f2f5f7;"
-                "max-width:760px;margin:3rem auto;padding:0 1rem}"
-                "main{background:white;border:1px solid #cad4dd;padding:2rem;"
-                "border-radius:12px}label{display:block;margin:1rem 0}"
-                "input,select,button{font:inherit;padding:.4rem}"
-                "dd{margin:0 0 1rem;overflow-wrap:anywhere}"
-                "dt{font-weight:700}</style>"
-                f"<main><h1>{TITLE}</h1><p>{NOTICE}</p>"
-                f"{content}</main></html>",
+                f"<style>{stylesheet}</style>"
+                '<main><header class="masthead"><strong>Fictional Records Archive</strong></header>'
+                f'{hero}<section class="actions">{content}</section></main></html>',
             )
 
         def valid_host(self):

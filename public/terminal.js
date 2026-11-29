@@ -33,27 +33,41 @@ document.querySelector("#key-form").addEventListener("submit", (event) => {
   opened.clear();
   document.querySelector("#clearance").textContent = tier ? `Clearance: ${tier}` : "No clearance";
   output.textContent = tier
-    ? `Training key accepted. Clearance: ${tier}. Type files to see the index.`
+    ? `Training key accepted. Clearance: ${tier}. Type files, then clue <id> to find a safe combination.`
     : "Unknown training key. Use one of the sample keys above.";
   if (tier) command.focus();
 });
 
+function safeCombination(id) {
+  const number = Number(id.slice(-1));
+  return [number * 4 + 1, number * 4 + 3, number * 4 + 5];
+}
+
 function run(line) {
   const [action, id, extra] = line.toLowerCase().split(" ");
-  if (action === "help" && !id) return "files � clearance � unlock <id> � read <id> � clear";
+  if (action === "help" && !id) return "files � clearance � clue <id> � unlock <id> <xx-xx-xx> � read <id> � clear";
   if (!tier) return "Enter a training key before opening records.";
   if (action === "clearance" && !id) return `Clearance: ${tier}`;
   if (action === "files" && !id) {
     return records.map(([key, title]) => `${key.toUpperCase()} � ${title} � ${opened.has(key) ? "OPEN" : "LOCKED"}`).join("\n");
   }
-  if (extra || !["unlock", "read"].includes(action)) return "Unknown command. Type help.";
+  if (!["clue", "unlock", "read"].includes(action)) return "Unknown command. Type help.";
   const record = records.find(([key]) => key === id);
   if (!record) return "Unknown record ID. Type files.";
+  const combination = safeCombination(id);
+  if (action === "clue" && !extra) {
+    return `Training safe: three two-digit numbers. Start at ${String(combination[0]).padStart(2, "0")}, then add 2 for each turn. Enter unlock ${id} followed by the three numbers separated by hyphens.`;
+  }
   if (action === "unlock") {
+    const expected = combination.map((number) => String(number).padStart(2, "0")).join("-");
+    if (extra !== expected || line.split(" ").length !== 3) {
+      return `Safe remains locked. Type clue ${id} for the combination puzzle.`;
+    }
     opened.add(id);
     return `Record unlocked for ${tier}. Type read ${id}.`;
   }
-  if (!opened.has(id)) return `Record locked. Type unlock ${id} first.`;
+  if (extra) return "Unknown command. Type help.";
+  if (!opened.has(id)) return `Safe locked. Type clue ${id} first.`;
   const [, title, summary, location, reference] = record;
   return [
     `${id.toUpperCase()} � ${title}`,

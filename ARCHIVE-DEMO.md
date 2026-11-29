@@ -1,28 +1,16 @@
-# P Diddy's / Trump's Secrets
+# Essayer la version locale en classe
 
-Portail de demandes de service pour une collection d'archives fictives. Les noms sont des �tiquettes de comptes. Les dossiers ne d�crivent aucun fait r�el.
+Depuis la racine, avec Python 3.12, lancer `python -m portal.archive --port 18765`. Le terminal affiche l’adresse locale et un jeton temporaire pour chaque compte. Ouvrir l’adresse affichée. Le serveur écoute sur la boucle locale. L’arrêt du processus se fait par Ctrl+C.
 
-## D�monstration
+| Compte local | Fiche fictive | Demandes de service |
+|---|---|---|
+| Viewer (`viewer`) | Résumé | Créer, consulter ses propres demandes |
+| Reviewer (`reviewer`) | Résumé et emplacement | S’affecter une demande, ajouter une note, traiter, résoudre |
+| Trump (`admin`) | Résumé et emplacement | Superviser et fermer |
+| P Diddy (`host-admin`) | Fiche complète | Superviser et fermer |
 
+Ces noms désignent des comptes de démonstration. Le serveur local renouvelle les jetons et les valeurs fictives des fiches à chaque démarrage. Les demandes et leurs reçus persistent dans `instance/archive-requests.sqlite3`. Les identifiants de dossier sont stables. Dans le formulaire de traitement, copier l’identifiant retourné après la création et utiliser le lien de retour pour l’action suivante.
 
+La CLI autonome utilise une instance distincte dans `instance/requests.sqlite3`. Pour l’essayer, exécuter `python -m portal init` une fois dans une instance neuve, puis `python -m portal --user employe create --key revision-1`. Saisir le jeton de ce compte à l’invite masquée.
 
-Depuis la racine, sous Python 3.12 : `python -m portal.archive --port 18765`.
-Ouvrir exactement l'adresse affich�e dans Edge ou Chrome et garder le terminal actif. Au besoin, choisir un autre port.
-
-| Jeton | Compte | Demandes | Dossiers |
-| --- | --- | --- | --- |
-| viewer | Viewer | Cr�e et consulte ses demandes | Deux champs caviard�s |
-| reviewer | Reviewer | S'affecte une demande et la traite | R�f�rence interne caviard�e |
-| admin | Trump | Supervise et ferme les demandes r�solues | R�f�rence interne caviard�e |
-| host-admin | P Diddy | M�me supervision | Dossier complet |
-
-Ouvrir le m�me dossier avec les deux jetons administrateur pour v�rifier la diff�rence.
-Cr�er ensuite une demande avec Viewer, copier son identifiant, puis utiliser le lien de retour pour chaque nouvelle action. Reviewer s'affecte la demande, note ses observations et passe par IN_PROGRESS puis RESOLVED. Trump ou P Diddy peut la fermer. Garder les jetons hors de l'�cran partag�.
-
-## V�rification
-
-`python -m unittest discover -s tests -v` ex�cute les tests. Sous Bash, `bash checks.sh` ex�cute aussi les contr�les du pipeline.
-
-Les demandes et les re�us sont stock�s dans `instance/archive-requests.sqlite3`. Les jetons et les valeurs confidentielles fictives sont r�g�n�r�s � chaque d�marrage. Les identifiants de dossier restent stables. Approuver le th�me avec l'enseignant si n�cessaire.
-
-Les PDF du dossier `Remise-Secrets-Fictifs` d�crivent la version combin�e. Le dossier `docs/` documente l'interface CLI initiale, encore accessible via `python -m portal`.
+[Retour au parcours de correction](README.md) · [Scénario sur Vercel](docs/demonstration.md)

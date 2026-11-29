@@ -1,15 +1,12 @@
-# Portail complet sur Vercel
+# Déploiement du portail sur Vercel et Neon
 
-La page publique garde le dossier anim�, les �nigmes et les fiches fictives. Apr�s ouverture d'une fiche, le volet **Demandes de service** utilise une API distincte. Les cl�s de la simulation ne donnent aucun droit sur cette API.
+La racine du projet contient le point d’entrée Flask `app.py`, les dépendances de production et la configuration Vercel. Flask sert la page et les ressources de `public/`, puis traite les opérations sur `POST /api/requests`. Le navigateur transmet le jeton via l’en-tête Authorization.
 
-## Configuration
+1. Déployer la racine du dépôt avec le préréglage Flask. Le dossier `public/` seul fournit les fiches et le jeu de décodage.
+2. Relier une base PostgreSQL dédiée et définir `DATABASE_URL` dans l’environnement serveur de production. Le rôle SQL doit pouvoir initialiser les tables et lire ou écrire les demandes et les reçus. L’adaptateur applique le schéma idempotent lors du premier accès au stockage par instance, sous verrou transactionnel.
+3. Définir les variables serveur `PORTAL_VIEWER_TOKEN`, `PORTAL_REVIEWER_TOKEN`, `PORTAL_ADMIN_TOKEN` et `PORTAL_HOST_ADMIN_TOKEN` avec quatre valeurs privées distinctes de 24 caractères ou plus. Utiliser le canal privé prévu pour donner à chaque participant le jeton de son rôle.
+4. Déployer la révision avec ces variables, ouvrir une fiche et déplier **Demandes de service**. Suivre le scénario de création, rejeu, traitement puis fermeture. Consulter la demande de nouveau après un rechargement pour vérifier la persistance.
 
-1. Connecter une base PostgreSQL d�di�e au projet Vercel et renseigner `DATABASE_URL` comme variable d'environnement serveur. Ex�cuter ensuite `sql/archive.sql` dans la base.
-2. D�finir quatre jetons distincts d'au moins 24 caract�res : `PORTAL_VIEWER_TOKEN`, `PORTAL_REVIEWER_TOKEN`, `PORTAL_ADMIN_TOKEN` et `PORTAL_HOST_ADMIN_TOKEN`. Conserver les jetons dans les variables d'environnement serveur et distribuer chaque jeton au compte correspondant.
-3. S�lectionner le pr�r�glage Flask pour d�ployer la r�vision du portail complet. Le point d'entr�e est `app.py`. Une adresse Vercel cr��e uniquement � partir du dossier `public/` sert la simulation statique.
+Une configuration serveur incomplète produit HTTP 503 sur les demandes. Un jeton non reconnu produit HTTP 403 une fois la configuration chargée. L’interface affiche le code et le message du serveur. Les clés publiques du jeu servent à afficher les fiches d’exercice.
 
-## V�rifier
-
-Ouvrir un dossier et d�plier **Demandes de service**. Cr�er une demande avec Viewer, puis l'affecter au Reviewer. Passer � `IN_PROGRESS`, ajouter une note, puis r�soudre. V�rifier que Reviewer ne peut pas fermer la demande et que la fermeture par un administrateur r�ussit. Filtrer ensuite par `CLOSED`.
-
-Relancer le test depuis une seconde session pour confirmer la persistance. Rejouer une commande avec sa m�me cl� pour v�rifier le retour du re�u original. En cas d'�chec de stockage, la transaction annule la demande et le re�u ensemble.
+[Configuration Vercel](vercel.json) · [Dépendances](requirements.txt) · [Schéma PostgreSQL](sql/archive.sql) · [Adaptateur](portal/postgres.py) · [Guide de démonstration](docs/demonstration.md)

@@ -1,10 +1,16 @@
-Python 3.12.14
-Requirement already satisfied: ruff==0.11.13 in /workspace/scratch/55b1283532e9/.venv/lib/python3.12/site-packages (from -r requirements-dev.txt (line 1)) (0.11.13)
+Preuve d’exécution — GitHub Actions CI nº 23
+Branche : tp-complet-vercel
+Commit : 4387e47e5f55588f90e83a01f782c33a7e810482
+Job : checks (réussi)
+https://github.com/GirardRaphael/Standards-de-developpement-et-gouvernance-d-architecture/actions/runs/46294228117/job/141444432524
 
-[notice] A new release of pip is available: 25.0.1 -> 26.3
-[notice] To update, run: pip install --upgrade pip
-7 files already formatted
+Extraits du journal, horodatages retirés pour la lecture :
+11 files already formatted
 All checks passed!
+test_all_roles_receive_the_expected_fields (test_archive.ArchiveTests.test_all_roles_receive_the_expected_fields) ... ok
+test_invalid_token_and_unknown_record (test_archive.ArchiveTests.test_invalid_token_and_unknown_record) ... ok
+test_landing_page_contains_only_public_fields (test_archive.ArchiveTests.test_landing_page_contains_only_public_fields) ... ok
+test_service_request_workflow (test_archive.ArchiveTests.test_service_request_workflow) ... ok
 test_cli_create_writes_only_json_to_stdout (test_portal.PortalTests.test_cli_create_writes_only_json_to_stdout) ... ok
 test_cli_displays_failure_without_internal_details (test_portal.PortalTests.test_cli_displays_failure_without_internal_details) ... ok
 test_cli_rejects_explicit_empty_filter (test_portal.PortalTests.test_cli_rejects_explicit_empty_filter) ... ok
@@ -21,9 +27,5 @@ test_note_retry_has_one_effect (test_portal.PortalTests.test_note_retry_has_one_
 test_reassignment_revokes_old_agent_note_and_replay_access (test_portal.PortalTests.test_reassignment_revokes_old_agent_note_and_replay_access) ... ok
 test_valid_creation_and_filter (test_portal.PortalTests.test_valid_creation_and_filter) ... ok
 test_visibility_and_missing_request (test_portal.PortalTests.test_visibility_and_missing_request) ... ok
-
-----------------------------------------------------------------------
-Ran 16 tests in 1.033s
-
+Ran 20 tests in 1.075s
 OK
-Contrôles réussis

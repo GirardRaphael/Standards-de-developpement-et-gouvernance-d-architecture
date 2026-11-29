@@ -1,26 +1,32 @@
-# P Diddy's / Trump's Secrets
+# Portail de demandes de service · Archives fictives
 
-Portail de demandes de service pour une collection d'archives fictives. Les noms sont des �tiquettes de comptes. Les dossiers ne d�crivent aucun fait r�el.
+**Raphaël Girard — TP de standards de développement et de gouvernance d’architecture**
 
-## D�marrage
+Un employé ouvre un dossier fictif et demande sa révision. Un agent s’affecte la demande, ajoute ses observations et la résout. Un superviseur autorise ensuite sa fermeture. Ce parcours illustre les frontières du domaine, le contrôle des droits et la reprise d’une commande sans doublon.
 
-Depuis la racine, sous Python 3.12 : `python -m portal.archive --port 18765`.
-Ouvrir exactement l'adresse affich�e dans Edge ou Chrome et garder le terminal actif. Au besoin, choisir un autre port.
+[Ouvrir le site de démonstration](https://fictional-records-archive.vercel.app/) · [Consulter les exécutions du pipeline](https://github.com/GirardRaphael/Standards-de-developpement-et-gouvernance-d-architecture/actions/workflows/ci.yml)
 
-| Jeton | Compte | Demandes | Dossiers |
-| --- | --- | --- | --- |
-| viewer | Viewer | Cr�e et consulte ses demandes | Deux champs caviard�s |
-| reviewer | Reviewer | S'affecte une demande et la traite | R�f�rence interne caviard�e |
-| admin | Trump | Supervise et ferme les demandes r�solues | R�f�rence interne caviard�e |
-| host-admin | P Diddy | M�me supervision | Dossier complet |
+## Parcours de correction
 
-Ouvrir le m�me dossier avec les deux jetons administrateur pour v�rifier la diff�rence.
-Cr�er ensuite une demande avec Viewer, copier son identifiant, puis utiliser le lien de retour pour chaque nouvelle action. Reviewer s'affecte la demande, note ses observations et passe par IN_PROGRESS puis RESOLVED. Trump ou P Diddy peut la fermer. Garder les jetons hors de l'�cran partag�.
+| Ordre de lecture | Document ou code | Version imprimable |
+|---|---|---|
+| 1 · Conception | [Contexte, acteurs, règles, risques et diagramme](docs/conception.md) | [Fiche de conception, 3 pages](Remise-Secrets-Fictifs/01-Conception.pdf) |
+| 1 · Diagramme | [Frontières, transaction et modèle de données](docs/architecture.md) | [Diagramme et données](Remise-Secrets-Fictifs/06-Diagramme-frontieres.pdf) |
+| 2 · Contrats | [Opérations HTTP, réponses JSON, erreurs et rejeu](docs/contrats.md) | [Contrats](Remise-Secrets-Fictifs/02-Contrats.pdf) |
+| 3 · Implémentation | [Domaine](portal/domain.py) · [Service](portal/service.py) · [Ports](portal/ports.py) · [Flask](app.py) · [PostgreSQL](portal/postgres.py) · [SQLite](portal/sqlite.py) | Voir le diagramme du livrable 1 |
+| 4 · Vérification | [Cas de test et portée des résultats](docs/verification.md) · [Sources des tests](tests/) · [Résultats enregistrés](docs/verification-ci.txt) | [Vérification](Remise-Secrets-Fictifs/05-Verification.pdf) |
+| 5 · Décision d’architecture | [ADR 001 · Stockage et idempotence](docs/adr-001.md) | [ADR](Remise-Secrets-Fictifs/03-ADR.pdf) |
+| 6 · Démonstration | [Scénario de sept minutes et changement en direct](docs/demonstration.md) | [Guide de manipulation](Remise-Secrets-Fictifs/04-Demonstration.pdf) |
+| 7 · Versionnement et CI | [Déclencheurs, étapes et reproduction](docs/ci.md) · [Workflow](.github/workflows/ci.yml) · [Preuve d’exécution](https://github.com/GirardRaphael/Standards-de-developpement-et-gouvernance-d-architecture/actions/runs/46294228117/job/141444432524) | [Pipeline CI](Remise-Secrets-Fictifs/08-Pipeline-CI.pdf) |
 
-## V�rification
+## Essayer le projet
 
-`python -m unittest discover -s tests -v` ex�cute les tests. Sous Bash, `bash checks.sh` ex�cute aussi les contr�les du pipeline.
+**Sur Vercel.** Ouvrir **Case files**, choisir une fiche et déplier **Training keys**. Saisir une clé d’exercice, résoudre l’énigme et ouvrir **Demandes de service**. Le formulaire demande alors un jeton privé pour les opérations sur la base PostgreSQL. Les six fiches publiques et leurs clés d’exercice illustrent le caviardage. Le contrôle des demandes et des notes s’effectue côté serveur. [Guide pas à pas](docs/demonstration.md)
 
-Les demandes et les re�us sont stock�s dans `instance/archive-requests.sqlite3`. Les jetons et les valeurs confidentielles fictives sont r�g�n�r�s � chaque d�marrage. Les identifiants de dossier restent stables. Approuver le th�me avec l'enseignant si n�cessaire.
+**Sur un ordinateur en classe.** Depuis la racine du projet, avec Python 3.12, lancer le serveur de démonstration local. Il affiche une adresse et quatre jetons temporaires dans le terminal. Ouvrir cette adresse et garder le terminal actif. Les demandes persistent dans `instance/archive-requests.sqlite3`. Ce mode permet d’essayer chaque rôle dans sa propre instance. [Guide local](ARCHIVE-DEMO.md)
 
-Les PDF du dossier `Remise-Secrets-Fictifs` d�crivent la version combin�e. Le dossier `docs/` documente l'interface CLI initiale, encore accessible via `python -m portal`.
+```sh
+python -m portal.archive --port 18765
+```
+
+**Pour reproduire le pipeline.** Dans un environnement Python 3.12 activé, exécuter `bash checks.sh` depuis la racine. Sous Windows, utiliser Git Bash. [Procédure d’installation](docs/ci.md) · [Configuration de Vercel et de Neon](DEPLOIEMENT-TP.md)

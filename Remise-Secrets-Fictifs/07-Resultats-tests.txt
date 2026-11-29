@@ -1,6 +1,12 @@
-Commande : python -m unittest discover -s tests -v
-Exécution locale. Ce journal ne constitue pas une preuve GitHub Actions.
+Preuve d’exécution — GitHub Actions CI nº 23
+Branche : tp-complet-vercel
+Commit : 4387e47e5f55588f90e83a01f782c33a7e810482
+Job : checks (réussi)
+https://github.com/GirardRaphael/Standards-de-developpement-et-gouvernance-d-architecture/actions/runs/46294228117/job/141444432524
 
+Extraits du journal, horodatages retirés pour la lecture :
+11 files already formatted
+All checks passed!
 test_all_roles_receive_the_expected_fields (test_archive.ArchiveTests.test_all_roles_receive_the_expected_fields) ... ok
 test_invalid_token_and_unknown_record (test_archive.ArchiveTests.test_invalid_token_and_unknown_record) ... ok
 test_landing_page_contains_only_public_fields (test_archive.ArchiveTests.test_landing_page_contains_only_public_fields) ... ok
@@ -21,8 +27,5 @@ test_note_retry_has_one_effect (test_portal.PortalTests.test_note_retry_has_one_
 test_reassignment_revokes_old_agent_note_and_replay_access (test_portal.PortalTests.test_reassignment_revokes_old_agent_note_and_replay_access) ... ok
 test_valid_creation_and_filter (test_portal.PortalTests.test_valid_creation_and_filter) ... ok
 test_visibility_and_missing_request (test_portal.PortalTests.test_visibility_and_missing_request) ... ok
-
-----------------------------------------------------------------------
-Ran 20 tests in 2.310s
-
+Ran 20 tests in 1.075s
 OK

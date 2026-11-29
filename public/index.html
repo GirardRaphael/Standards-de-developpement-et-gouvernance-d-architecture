@@ -3,59 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>P Diddy's / Trump's Secrets - Records Archive</title>
-  <link rel="stylesheet" href="/dossier.css">
+  <title>Case Files - Training Archive</title>
+  <link rel="stylesheet" href="/folder.css">
   <script src="/terminal.js" defer></script>
 </head>
 <body>
   <main>
-    <header class="masthead"><strong>Records Archive</strong><small>Classroom simulation � Invented records</small></header>
-    <div class="tape">RESTRICTED ACCESS / CASE FILES</div>
-    <section class="hero">
-      <div>
-        <h1>P Diddy's / Trump's Secrets</h1>
-        <p>Browse the public record index. Restricted fields are marked in each file.</p>
-        <a class="button" href="#samples">Browse sample records</a>
-        <button id="open-terminal" type="button">Open command terminal</button>
-      </div>
-      <div class="evidence" aria-label="Display of two baby oil bottle props">
-        <div class="police-lightbar" aria-hidden="true"><span></span><span></span></div>
-        <div class="bottles" aria-hidden="true">
-          <div class="bottle"><b>BABY OIL<small>MINERAL OIL<br>250 mL</small></b></div>
-          <div class="bottle"><b>BABY OIL<small>MINERAL OIL<br>250 mL</small></b></div>
-        </div>
-        <span class="caption">PROP INVENTORY � 2 ITEMS</span>
-      </div>
+    <section id="folder-stage" aria-label="Case file folder">
+      <button id="folder" type="button" aria-expanded="false" aria-controls="case-index">
+        <span class="sheets" aria-hidden="true"></span>
+        <span class="cover">
+          <span class="spine" aria-hidden="true"></span>
+          <span class="clip" aria-hidden="true"></span>
+          <span class="cover-copy"><small>Training archive</small><strong>Case files</strong><small>Open folder</small></span>
+        </span>
+      </button>
     </section>
-    <section class="actions" id="samples">
-      <h2>Redacted sample records</h2>
-      <p>Six invented files inspired by music production, concerts, and record-label work. Open the terminal to read them.</p>
+    <section id="case-index" hidden>
+      <div class="section-head"><h1 tabindex="-1">Case files</h1><button id="close-folder" type="button">Close folder</button></div>
       <ul id="record-index"></ul>
     </section>
   </main>
-  <dialog id="terminal" aria-labelledby="terminal-title">
-    <div class="terminal-header"><h2 id="terminal-title">Archive terminal</h2><form method="dialog"><button>Close</button></form></div>
-    <p>Training simulation. Apply a sample key to set your clearance, then solve each record's safe combination. Changing keys locks all safes again.</p>
-    <details><summary>Sample training keys</summary><p><code>press-pass</code> � Viewer<br><code>studio-pass</code> � Reviewer<br><code>vault-pass</code> � Host admin</p></details>
+  <dialog id="decoder" aria-labelledby="decoder-title">
+    <div class="section-head"><h2 id="decoder-title"></h2><form method="dialog"><button>Close</button></form></div>
     <form id="key-form">
-      <label for="training-key">Training key</label>
-      <div class="command-row"><input id="training-key" type="password" autocomplete="off" required><button>Apply key</button></div>
+      <label for="training-key">Role key</label>
+      <div class="input-row"><input id="training-key" required type="password" autocomplete="off" maxlength="40"><button>Apply key</button></div>
+      <details><summary>Training keys</summary><p>Viewer <code>press-pass</code><br>Reviewer <code>studio-pass</code><br>Host admin <code>vault-pass</code></p></details>
     </form>
-    <p id="clearance" role="status">No clearance</p>
-    <pre id="terminal-output" role="log" aria-live="polite">Archive console ready.</pre>
-    <form id="command-form">
-      <label for="command">Command</label>
-      <div class="command-row"><input id="command" autocomplete="off" spellcheck="false" maxlength="120" autofocus required><button>Run</button></div>
+    <form id="riddle-form" hidden>
+      <p id="riddle"></p>
+      <label for="combination">Safe combination</label>
+      <div class="input-row"><input id="combination" required maxlength="8" placeholder="00-00-00" autocomplete="off"><button>Open case</button></div>
     </form>
-    <article id="dossier-paper" class="dossier-paper" hidden aria-labelledby="paper-title">
+    <p id="feedback" role="status"></p>
+    <article id="dossier-paper" hidden aria-labelledby="paper-title">
       <header><span>TRAINING MATERIAL</span><span id="paper-id"></span></header>
-      <h3 id="paper-title"></h3>
-      <p id="paper-summary"></p>
-      <dl>
-        <dt>Archive location</dt><dd id="paper-location"></dd>
-        <dt>Internal reference</dt><dd id="paper-reference"></dd>
-      </dl>
-      <footer><span id="paper-clearance"></span><span>PAGE 01 / 01</span></footer>
+      <h3 id="paper-title"></h3><p id="paper-summary"></p>
+      <dl><dt>Archive location</dt><dd id="paper-location"></dd><dt>Internal reference</dt><dd id="paper-reference"></dd></dl>
+      <footer id="paper-clearance"></footer>
     </article>
   </dialog>
 </body>

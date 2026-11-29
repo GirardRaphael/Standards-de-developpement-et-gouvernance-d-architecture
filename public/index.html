@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>P Diddy's / Trump's Secrets - Records Archive</title>
   <link rel="stylesheet" href="/dossier.css">
+  <script src="/terminal.js" defer></script>
 </head>
 <body>
   <main>
@@ -15,9 +16,10 @@
         <h1>P Diddy's / Trump's Secrets</h1>
         <p>Browse the public record index. Restricted fields are marked in each file.</p>
         <a class="button" href="#samples">Browse sample records</a>
+        <button id="open-terminal" type="button">Open command terminal</button>
       </div>
       <div class="evidence" aria-label="Display of two baby oil bottle props">
-        <div class="beacons" aria-hidden="true"><span></span><span></span></div>
+        <div class="police-lightbar" aria-hidden="true"><span></span><span></span></div>
         <div class="bottles" aria-hidden="true">
           <div class="bottle"><b>BABY OIL<small>MINERAL OIL<br>250 mL</small></b></div>
           <div class="bottle"><b>BABY OIL<small>MINERAL OIL<br>250 mL</small></b></div>
@@ -33,5 +35,14 @@
       <details><summary>DEMO-003 � Storage inspection</summary><p>The records room passed a routine condition check.</p><dl><dt>Archive location</dt><dd>[REDACTED]</dd><dt>Internal reference</dt><dd>[REDACTED]</dd></dl></details>
     </section>
   </main>
+  <dialog id="terminal" aria-labelledby="terminal-title">
+    <div class="terminal-header"><h2 id="terminal-title">Archive terminal</h2><form method="dialog"><button>Close</button></form></div>
+    <p>Training simulation. Type <code>help</code> to start.</p>
+    <pre id="terminal-output" role="log" aria-live="polite">Archive console ready.</pre>
+    <form id="command-form">
+      <label for="command">Command</label>
+      <div class="command-row"><input id="command" autocomplete="off" spellcheck="false" maxlength="120" autofocus required><button>Run</button></div>
+    </form>
+  </dialog>
 </body>
 </html>

@@ -18,12 +18,67 @@ const records = [
 let selected;
 let tier;
 
-function toggleFolder(open) {
+let folderMoving = false;
+
+function animatePart(part, frames, duration, delay = 0) {
+  const animation = part.animate(frames, {
+    duration, delay, easing: "cubic-bezier(.2,.7,.25,1)", fill: "both",
+  });
+  return animation.finished;
+}
+
+async function toggleFolder(open) {
+  if (folderMoving) return;
+  folderMoving = true;
   folder.setAttribute("aria-expanded", String(open));
-  byId("folder-stage").classList.toggle("opened", open);
-  index.hidden = !open;
-  if (open) index.querySelector("h1").focus();
-  else folder.focus();
+  const stage = byId("folder-stage");
+  const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cover = folder.querySelector(".cover");
+  const clip = folder.querySelector(".clip");
+  const clipOff = "translate(110%, 130%) rotate(24deg)";
+  const coverOff = "rotateY(-175deg)";
+  const play = (element, frames, duration, delay) =>
+    motion ? animatePart(element, frames, duration, delay) : Promise.resolve();
+
+  if (open) {
+    index.hidden = false;
+    index.inert = true;
+    index.classList.add("laying-out");
+    stage.classList.add("unfolding");
+  } else {
+    index.inert = true;
+    folder.focus();
+  }
+  const bounds = folder.getBoundingClientRect();
+  const papers = Array.from(byId("record-index").children);
+  const paperFrames = papers.map((sheet) => {
+    const rect = sheet.getBoundingClientRect();
+    const x = bounds.left + (bounds.width - rect.width) / 2 - rect.left;
+    const y = bounds.top + (bounds.height - rect.height) / 2 - rect.top;
+    return [
+      { transform: `translate(${x}px,${y}px) rotate(-7deg) scale(.82)`, opacity: 0 },
+      { transform: "translate(0,0) rotate(0) scale(1)", opacity: 1 },
+    ];
+  });
+  if (open) {
+    await play(clip, [{ transform: "none" }, { transform: clipOff }], 270);
+    await play(cover, [{ transform: "none" }, { transform: coverOff }], 530);
+    stage.classList.add("opened");
+    index.classList.remove("laying-out");
+    await Promise.all(papers.map((sheet, i) => play(sheet, paperFrames[i], 400, i * 56)));
+    index.inert = false;
+    index.querySelector("h1").focus();
+  } else {
+    await Promise.all(papers.map((sheet, i) =>
+      play(sheet, paperFrames[i].reverse(), 330, (papers.length - 1 - i) * 42)));
+    index.hidden = true;
+    await play(cover, [{ transform: coverOff }, { transform: "none" }], 440);
+    await play(clip, [{ transform: clipOff }, { transform: "none" }], 230);
+    stage.classList.remove("opened", "unfolding");
+  }
+  [cover, clip, ...papers].forEach((element) =>
+    element.getAnimations().forEach((animation) => animation.cancel()));
+  folderMoving = false;
 }
 
 folder.addEventListener("click", () => toggleFolder(folder.getAttribute("aria-expanded") !== "true"));

@@ -102,6 +102,10 @@ for (const record of records) {
     keyForm.hidden = false;
     riddleForm.hidden = true;
     paper.hidden = true;
+    byId("request-tools").hidden = true;
+    byId("request-tools").open = false;
+    byId("request-form").reset();
+    byId("request-result").textContent = "";
     paper.querySelectorAll("dd").forEach((field) => { field.textContent = ""; });
     feedback.textContent = "";
     byId("decoder-title").textContent = title;
@@ -159,6 +163,53 @@ riddleForm.addEventListener("submit", (event) => {
   field("paper-reference", reference, tier === "Host admin");
   riddleForm.hidden = true;
   paper.hidden = false;
+  byId("request-tools").hidden = false;
   feedback.textContent = "Case opened.";
   paper.scrollIntoView({ block: "nearest" });
+});
+
+let previousCommand;
+
+byId("decoder").addEventListener("close", () => {
+  byId("request-token").value = "";
+  previousCommand = undefined;
+});
+
+byId("request-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const submit = byId("request-submit");
+  if (!selected || submit.disabled) return;
+  const token = byId("request-token").value.trim();
+  const fields = {
+    operation: byId("request-action").value,
+    record: selected[0],
+    request_id: byId("request-id").value.trim(),
+    status: byId("request-status").value,
+    text: byId("request-text").value.trim(),
+  };
+  const fingerprint = JSON.stringify(fields);
+  const key = previousCommand?.fingerprint === fingerprint
+    ? previousCommand.key
+    : crypto.randomUUID();
+  previousCommand = { fingerprint, key };
+  const result = byId("request-result");
+  submit.disabled = true;
+  result.textContent = "Envoi en cours.";
+  try {
+    const response = await fetch("/api/requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ ...fields, key }),
+    });
+    if (!(response.headers.get("content-type") || "").includes("application/json")) {
+      result.textContent = "Le serveur des demandes est indisponible sur ce d�ploiement.";
+      return;
+    }
+    const data = await response.json();
+    result.textContent = JSON.stringify(data, null, 2);
+  } catch {
+    result.textContent = "Connexion interrompue. Tu peux r�essayer la m�me commande.";
+  } finally {
+    submit.disabled = false;
+  }
 });

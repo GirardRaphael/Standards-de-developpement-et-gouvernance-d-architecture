@@ -94,6 +94,8 @@ article header, article footer { border-block: 1px solid #958b78; padding: 8px 0
 article header span:first-child { color: #812d35; font-weight: 800; }
 dd { margin: 4px 0 14px; }
 .blackout { width: min(100%,250px); background: #111; color: transparent; user-select: none; }
+#request-form :is(input, select, textarea) { display: block; width: 100%; margin: 0 0 12px; color: inherit; background: #0d171b; border: 1px solid #6a8488; border-radius: 4px; padding: 9px; font: inherit; }
+#request-result { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
   .gradient-bars span, .gradient-bars span::before, #folder::after { animation: none; }

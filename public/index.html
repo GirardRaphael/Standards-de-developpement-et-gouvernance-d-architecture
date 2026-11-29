@@ -49,6 +49,34 @@
       <dl><dt>Archive location</dt><dd id="paper-location"></dd><dt>Internal reference</dt><dd id="paper-reference"></dd></dl>
       <footer id="paper-clearance"></footer>
     </article>
+    <details id="request-tools" hidden>
+      <summary>Demandes de service</summary>
+      <form id="request-form">
+        <label for="request-token">Jeton du portail</label>
+        <input id="request-token" type="password" required autocomplete="off">
+        <label for="request-action">Action</label>
+        <select id="request-action">
+          <option value="create">Cr�er une demande pour ce dossier</option>
+          <option value="list">Lister les demandes</option>
+          <option value="get">Consulter une demande</option>
+          <option value="assign">Affecter � Reviewer</option>
+          <option value="status">Changer l'�tat</option>
+          <option value="note">Ajouter une note interne</option>
+        </select>
+        <label for="request-id">Identifiant de la demande</label>
+        <input id="request-id" maxlength="64">
+        <label for="request-status">�tat cible ou filtre</label>
+        <select id="request-status">
+          <option value="">Choisir un �tat</option>
+          <option>NEW</option><option>ASSIGNED</option><option>IN_PROGRESS</option>
+          <option>RESOLVED</option><option>CLOSED</option>
+        </select>
+        <label for="request-text">Motif ou note interne</label>
+        <textarea id="request-text" maxlength="4000"></textarea>
+        <div class="input-row"><button id="request-submit">Envoyer</button></div>
+      </form>
+      <pre id="request-result" role="status"></pre>
+    </details>
   </dialog>
 </body>
 </html>

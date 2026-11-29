@@ -47,6 +47,16 @@
       <label for="command">Command</label>
       <div class="command-row"><input id="command" autocomplete="off" spellcheck="false" maxlength="120" autofocus required><button>Run</button></div>
     </form>
+    <article id="dossier-paper" class="dossier-paper" hidden aria-labelledby="paper-title">
+      <header><span>TRAINING MATERIAL</span><span id="paper-id"></span></header>
+      <h3 id="paper-title"></h3>
+      <p id="paper-summary"></p>
+      <dl>
+        <dt>Archive location</dt><dd id="paper-location"></dd>
+        <dt>Internal reference</dt><dd id="paper-reference"></dd>
+      </dl>
+      <footer><span id="paper-clearance"></span><span>PAGE 01 / 01</span></footer>
+    </article>
   </dialog>
 </body>
 </html>

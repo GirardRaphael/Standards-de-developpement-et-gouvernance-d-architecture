@@ -2,6 +2,7 @@ const terminal = document.querySelector("#terminal");
 const output = document.querySelector("#terminal-output");
 const command = document.querySelector("#command");
 const keyInput = document.querySelector("#training-key");
+const paper = document.querySelector("#dossier-paper");
 const tiers = new Map([["press-pass", "Viewer"], ["studio-pass", "Reviewer"], ["vault-pass", "Host admin"]]);
 const records = [
   ["demo-001", "Midnight master tape", "Two takes of an invented single carry the same track number.", "Studio B � shelf 04", "MST-41 � alternate chorus"],
@@ -31,6 +32,9 @@ document.querySelector("#key-form").addEventListener("submit", (event) => {
   tier = tiers.get(keyInput.value.trim());
   keyInput.value = "";
   opened.clear();
+  paper.hidden = true;
+  document.querySelector("#paper-location").textContent = "";
+  document.querySelector("#paper-reference").textContent = "";
   document.querySelector("#clearance").textContent = tier ? `Clearance: ${tier}` : "No clearance";
   output.textContent = tier
     ? `Training key accepted. Clearance: ${tier}. Type files, then clue <id> to find a safe combination.`
@@ -41,6 +45,20 @@ document.querySelector("#key-form").addEventListener("submit", (event) => {
 function safeCombination(id) {
   const number = Number(id.slice(-1));
   return [number * 4 + 1, number * 4 + 3, number * 4 + 5];
+}
+
+function showDossier(id, title, summary, location, reference) {
+  document.querySelector("#paper-id").textContent = id.toUpperCase();
+  document.querySelector("#paper-title").textContent = title;
+  document.querySelector("#paper-summary").textContent = summary;
+  document.querySelector("#paper-clearance").textContent = tier;
+  for (const [selector, value] of [["#paper-location", location], ["#paper-reference", reference]]) {
+    const field = document.querySelector(selector);
+    const hidden = value === "[REDACTED]";
+    field.textContent = hidden ? "Redacted" : value;
+    field.classList.toggle("blackout", hidden);
+  }
+  paper.hidden = false;
 }
 
 function run(line) {
@@ -69,11 +87,14 @@ function run(line) {
   if (extra) return "Unknown command. Type help.";
   if (!opened.has(id)) return `Safe locked. Type clue ${id} first.`;
   const [, title, summary, location, reference] = record;
+  const visibleLocation = tier === "Viewer" ? "[REDACTED]" : location;
+  const visibleReference = tier === "Host admin" ? reference : "[REDACTED]";
+  showDossier(id, title, summary, visibleLocation, visibleReference);
   return [
     `${id.toUpperCase()} � ${title}`,
     summary,
-    `Archive location: ${tier === "Viewer" ? "[REDACTED]" : location}`,
-    `Internal reference: ${tier === "Host admin" ? reference : "[REDACTED]"}`,
+    `Archive location: ${visibleLocation}`,
+    `Internal reference: ${visibleReference}`,
   ].join("\n");
 }
 

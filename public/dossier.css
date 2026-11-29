@@ -10,10 +10,16 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top, #1e3045, #090f19 58rem);
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, #070c1455, #070c14aa),
+    repeating-linear-gradient(0deg, transparent 0 219px, #101923 221px 230px, #536070 232px, #101923 234px 241px),
+    repeating-linear-gradient(90deg, transparent 0 63px, #080d15 64px, #3e4c5b 67px, #637180 69px, #1b2531 73px, #111924 78px, transparent 83px),
+    radial-gradient(ellipse at 38% 0%, #344559, #0b111b 72rem);
   color: var(--ink);
   font: 16px/1.55 system-ui, sans-serif;
 }
+.masthead, .actions > h2, .actions > p { text-shadow: 0 2px 10px #05090f, 0 1px 4px #05090f; }
 main { width: min(1080px, 100% - 36px); margin: 32px auto 64px; }
 .masthead { padding: 12px 0 20px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; }
 .masthead small { color: var(--muted); font-size: .76rem; }

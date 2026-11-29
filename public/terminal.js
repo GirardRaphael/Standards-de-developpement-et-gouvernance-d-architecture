@@ -112,10 +112,14 @@ for (const record of records) {
   byId("record-index").append(item);
 }
 
-function combinationFor(id) {
-  const first = Number(id.slice(-1)) * 4 + 1;
-  return [first, first + 2, first + 4].map((number) => String(number).padStart(2, "0"));
-}
+const riddles = {
+  "demo-001": ["The producer recorded 4 takes per reel on 3 reels, then discarded 2 takes. First stop: takes kept. Second: double that number. Third: the sum of the first two.", "10-20-30"],
+  "demo-002": ["The storyboard has 18 frames. One third are exterior shots. First stop: exterior shots. Second: interior shots. Third: multiply the two counts.", "06-12-72"],
+  "demo-003": ["The guest list has 24 names across three equal tables. First stop: seats per table. Second: seats for two tables. Third: seats left if five guests cancel.", "08-16-19"],
+  "demo-004": ["The jacket tag reads SILVER. Use A=1, B=2, and so on. First stop: the first letter. Second: the last letter. Third: number of letters in the tag.", "19-18-06"],
+  "demo-005": ["One remix lasts 2 minutes 40 seconds and the other 3 minutes 15 seconds. First stop: seconds in the shorter mix's seconds field. Second: seconds in the longer mix's seconds field. Third: the difference in their total lengths, in seconds.", "40-15-35"],
+  "demo-006": ["Soundcheck starts at 18:45. It lasts 35 minutes, followed by a 20-minute reset. In 24-hour time, use the hour when soundcheck ends, the minutes when it ends, then the minutes when the reset ends.", "19-20-40"],
+};
 
 keyForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -127,8 +131,8 @@ keyForm.addEventListener("submit", (event) => {
   }
   keyForm.hidden = true;
   riddleForm.hidden = false;
-  const [first] = combinationFor(selected[0]);
-  byId("riddle").textContent = `Clearance: ${tier}. The safe starts at ${first}. Each turn advances two marks. Enter the three two-digit stops with hyphens.`;
+  const [clue] = riddles[selected[0]];
+  byId("riddle").textContent = `Clearance: ${tier}. ${clue} Write three two-digit numbers separated by hyphens.`;
   feedback.textContent = "";
   byId("combination").focus();
 });
@@ -143,7 +147,7 @@ riddleForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!selected || !tier) return;
   const [id, title, summary, location, reference] = selected;
-  if (byId("combination").value.trim() !== combinationFor(id).join("-")) {
+  if (byId("combination").value.trim() !== riddles[id][1]) {
     feedback.textContent = "The safe is still locked. Check the three stops.";
     return;
   }

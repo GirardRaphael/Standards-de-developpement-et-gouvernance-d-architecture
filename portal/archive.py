@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import random
 import secrets
 from dataclasses import dataclass
 from html import escape
@@ -48,7 +47,9 @@ class Record:
             "title": self.title,
             "summary": self.summary,
             "archive_location": (
-                self.archive_location if role in {"reviewer", "admin", "host-admin"} else REDACTED
+                self.archive_location
+                if role in {"reviewer", "admin", "host-admin"}
+                else REDACTED
             ),
             "internal_reference": (
                 self.internal_reference if role == "host-admin" else REDACTED
@@ -59,11 +60,20 @@ class Record:
 def generate_records() -> dict[str, Record]:
     subjects = (
         ("Archive transfer", "A fictional box was transferred for inventory review."),
-        ("Catalog audit", "An archivist checked the index against the physical inventory."),
+        (
+            "Catalog audit",
+            "An archivist checked the index against the physical inventory.",
+        ),
         ("Storage inspection", "The records room passed a routine condition check."),
         ("Duplicate scan", "A duplicate scan was flagged for catalog cleanup."),
-        ("Inventory receipt", "A sample batch of documents was logged into the archive."),
-        ("Folder reconciliation", "Two folder labels were reconciled with the catalog."),
+        (
+            "Inventory receipt",
+            "A sample batch of documents was logged into the archive.",
+        ),
+        (
+            "Folder reconciliation",
+            "Two folder labels were reconciled with the catalog.",
+        ),
     )
     records = {}
     for i, (title, summary) in enumerate(subjects, 1):
@@ -72,7 +82,7 @@ def generate_records() -> dict[str, Record]:
             identifier,
             title,
             summary,
-            f"Fictional vault {random.randint(100, 999)}",
+            f"Fictional vault {100 + secrets.randbelow(900)}",
             f"DEMO-INTERNAL-{secrets.token_hex(5).upper()}",
         )
     return records
@@ -121,7 +131,9 @@ def create_server(
         def valid_host(self):
             allowed = f"127.0.0.1:{self.server.server_port}"
             if self.headers.get("Host") != allowed:
-                self.page(HTTPStatus.BAD_REQUEST, "<p>Use the address shown by the host.</p>")
+                self.page(
+                    HTTPStatus.BAD_REQUEST, "<p>Use the address shown by the host.</p>"
+                )
                 return False
             return True
 
@@ -138,7 +150,7 @@ def create_server(
             status_options = "".join(
                 f"<option>{status.value}</option>" for status in Status
             )
-            token = (
+            access_field = (
                 '<label>Access token <input type="password" name="token" '
                 'required autocomplete="off" maxlength="128"></label>'
             )
@@ -154,11 +166,11 @@ def create_server(
                 f'<label>Status filter or target <select name="status"><option value="">Select status</option>{status_options}</select></label>'
                 '<label>Request reason or internal note <textarea name="text" maxlength="4000"></textarea></label>'
                 f'<input type="hidden" name="key" value="{secrets.token_hex(16)}">'
-                f'{token}<button type="submit">Run request action</button></form>'
-                '<h2>Browse fictional records</h2>'
+                f'{access_field}<button type="submit">Run request action</button></form>'
+                "<h2>Browse fictional records</h2>"
                 '<form method="post" action="/record">'
                 f'<label>Record <select name="record">{options}</select></label>'
-                f'{token}<button type="submit">Open record</button></form>',
+                f'{access_field}<button type="submit">Open record</button></form>',
             )
 
         def do_POST(self):
@@ -185,13 +197,17 @@ def create_server(
                 return
             role = next(
                 (
-                    role for role in ALLOWED_ROLES
+                    role
+                    for role in ALLOWED_ROLES
                     if secrets.compare_digest(tokens[role].encode(), token.encode())
                 ),
                 None,
             )
             if role is None:
-                self.page(HTTPStatus.FORBIDDEN, '<p>Access denied. <a href="/">Try again</a>.</p>')
+                self.page(
+                    HTTPStatus.FORBIDDEN,
+                    '<p>Access denied. <a href="/">Try again</a>.</p>',
+                )
                 return
             if self.path == "/requests":
                 self.handle_request(role, form)
@@ -199,7 +215,10 @@ def create_server(
             identifier = form.get("record", "")
             record = records.get(identifier)
             if record is None:
-                self.page(HTTPStatus.NOT_FOUND, '<p>Record unavailable. <a href="/">Back</a>.</p>')
+                self.page(
+                    HTTPStatus.NOT_FOUND,
+                    '<p>Record unavailable. <a href="/">Back</a>.</p>',
+                )
                 return
             view = record.view(role)
             details = "".join(
@@ -213,7 +232,7 @@ def create_server(
             )
             self.page(
                 HTTPStatus.OK,
-                f'<h2>{escape(view["title"])}</h2><p>Account: {ACCOUNTS[role][0]}</p>'
+                f"<h2>{escape(view['title'])}</h2><p>Account: {ACCOUNTS[role][0]}</p>"
                 f'<dl>{details}</dl><a href="/">Choose another record</a>',
             )
 
@@ -230,21 +249,30 @@ def create_server(
                     if record is None:
                         raise Invalid("Choose a known record.")
                     result = service.command(
-                        actor, key, "create", title=f"Access review for {record.identifier}",
+                        actor,
+                        key,
+                        "create",
+                        title=f"Access review for {record.identifier}",
                         description=message,
                     )
                 elif operation == "get":
                     result = service.get(actor, request_id)
                 elif operation == "list":
-                    result = service.list(actor, parse_status(status) if status else None)
+                    result = service.list(
+                        actor, parse_status(status) if status else None
+                    )
                 elif operation == "assign":
                     result = service.command(
                         actor, key, "assign", request_id=request_id, assignee="reviewer"
                     )
                 elif operation == "status":
-                    result = service.command(actor, key, "status", request_id=request_id, status=status)
+                    result = service.command(
+                        actor, key, "status", request_id=request_id, status=status
+                    )
                 elif operation == "note":
-                    result = service.command(actor, key, "note", request_id=request_id, text=message)
+                    result = service.command(
+                        actor, key, "note", request_id=request_id, text=message
+                    )
                 else:
                     raise Invalid("Choose a request action.")
             except PortalError as error:
@@ -255,7 +283,7 @@ def create_server(
                 return
             self.page(
                 HTTPStatus.OK,
-                f'<h2>Request result</h2><pre>{escape(json.dumps(result, indent=2, ensure_ascii=False))}</pre>'
+                f"<h2>Request result</h2><pre>{escape(json.dumps(result, indent=2, ensure_ascii=False))}</pre>"
                 '<a href="/">Back to actions</a>',
             )
 
@@ -274,7 +302,10 @@ def main():
     service = Service(storage, {name: account[1] for name, account in ACCOUNTS.items()})
     with create_server(args.port, generate_records(), tokens, service) as server:
         print(f"Open http://127.0.0.1:{server.server_port}/", flush=True)
-        print("Demo tokens. admin = Trump; host-admin = P Diddy. Keep both private.", flush=True)
+        print(
+            "Demo tokens. admin = Trump; host-admin = P Diddy. Keep both private.",
+            flush=True,
+        )
         print(json.dumps(tokens, indent=2), flush=True)
         try:
             server.serve_forever()

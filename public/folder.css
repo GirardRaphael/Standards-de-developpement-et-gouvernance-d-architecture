@@ -1,6 +1,30 @@
 :root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; color: #dbedf0; background: #0a1012; }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 50% 38%, #193035, transparent 58%); }
+body { margin: 0; min-height: 100svh; isolation: isolate; background: #090e13; }
+.gradient-bars { position: fixed; inset: 0; z-index: -1; display: flex; overflow: hidden; pointer-events: none; }
+.gradient-bars::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #090e13cc, transparent 76%); }
+.gradient-bars span {
+  --scale: 1;
+  --lamp: #2059c2;
+  flex: 1 1 0;
+  height: 100%;
+  background: linear-gradient(to top, var(--lamp), transparent 92%);
+  transform: scaleY(var(--scale));
+  transform-origin: bottom;
+  animation: sweep-bars 3.2s ease-in-out infinite alternate;
+}
+.gradient-bars span:nth-child(n+9) { --lamp: #ae243e; animation-delay: -2s; }
+.gradient-bars span:is(:nth-child(2), :nth-child(15)) { --scale: .89; }
+.gradient-bars span:is(:nth-child(3), :nth-child(14)) { --scale: .78; }
+.gradient-bars span:is(:nth-child(4), :nth-child(13)) { --scale: .67; }
+.gradient-bars span:is(:nth-child(5), :nth-child(12)) { --scale: .57; }
+.gradient-bars span:is(:nth-child(6), :nth-child(11)) { --scale: .48; }
+.gradient-bars span:is(:nth-child(7), :nth-child(10)) { --scale: .39; }
+.gradient-bars span:is(:nth-child(8), :nth-child(9)) { --scale: .31; }
+@keyframes sweep-bars {
+  from { transform: scaleY(var(--scale)); opacity: .88; }
+  to { transform: scaleY(calc(var(--scale) * .72)); opacity: .55; }
+}
 [hidden] { display: none !important; }
 button, input { font: inherit; }
 button { cursor: pointer; color: inherit; }
@@ -41,4 +65,7 @@ article header, article footer { border-block: 1px solid #958b78; padding: 8px 0
 article header span:first-child { color: #812d35; font-weight: 800; }
 dd { margin: 4px 0 14px; }
 .blackout { width: min(100%,250px); background: #111; color: transparent; user-select: none; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .gradient-bars span { animation: none; }
+}

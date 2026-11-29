@@ -29,15 +29,19 @@
     </section>
     <section class="actions" id="samples">
       <h2>Redacted sample records</h2>
-      <p>Public preview. The local Python portal runs the full request and role-access workflow.</p>
-      <details><summary>DEMO-001 � Archive transfer</summary><p>A fictional box was transferred for inventory review.</p><dl><dt>Archive location</dt><dd>[REDACTED]</dd><dt>Internal reference</dt><dd>[REDACTED]</dd></dl></details>
-      <details><summary>DEMO-002 � Catalog audit</summary><p>An archivist checked the index against the physical inventory.</p><dl><dt>Archive location</dt><dd>[REDACTED]</dd><dt>Internal reference</dt><dd>[REDACTED]</dd></dl></details>
-      <details><summary>DEMO-003 � Storage inspection</summary><p>The records room passed a routine condition check.</p><dl><dt>Archive location</dt><dd>[REDACTED]</dd><dt>Internal reference</dt><dd>[REDACTED]</dd></dl></details>
+      <p>Six invented files inspired by music production, concerts, and record-label work. Open the terminal to read them.</p>
+      <ul id="record-index"></ul>
     </section>
   </main>
   <dialog id="terminal" aria-labelledby="terminal-title">
     <div class="terminal-header"><h2 id="terminal-title">Archive terminal</h2><form method="dialog"><button>Close</button></form></div>
-    <p>Training simulation. Type <code>help</code> to start.</p>
+        <p>Training simulation. Use a sample key only. Changing keys locks all records again.</p>
+    <details><summary>Sample training keys</summary><p><code>press-pass</code> � Viewer<br><code>studio-pass</code> � Reviewer<br><code>vault-pass</code> � Host admin</p></details>
+    <form id="key-form">
+      <label for="training-key">Training key</label>
+      <div class="command-row"><input id="training-key" type="password" autocomplete="off" required><button>Apply key</button></div>
+    </form>
+    <p id="clearance" role="status">No clearance</p>
     <pre id="terminal-output" role="log" aria-live="polite">Archive console ready.</pre>
     <form id="command-form">
       <label for="command">Command</label>
